@@ -7,13 +7,13 @@ together with each new tag so the Engine log shows which tag is running.
 import os
 import signal
 import sys
-import time
+import threading
 from datetime import datetime
 
 VERSION = "v0.0.1"
 HEARTBEAT_SECONDS = 10
 
-running = True
+stopping = threading.Event()
 
 
 def log(message):
@@ -21,9 +21,8 @@ def log(message):
 
 
 def stop(signum, _frame):
-    global running
     log(f"received signal {signum}, stopping")
-    running = False
+    stopping.set()
 
 
 def main():
@@ -37,10 +36,10 @@ def main():
     log(f"TEST_MESSAGE: {os.environ.get('TEST_MESSAGE', '(not set - check the .env in External Files)')}")
 
     beat = 0
-    while running:
+    while not stopping.is_set():
         beat += 1
         log(f"heartbeat {beat}")
-        time.sleep(HEARTBEAT_SECONDS)
+        stopping.wait(HEARTBEAT_SECONDS)
 
     log("stopped cleanly")
 
