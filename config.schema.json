@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "store_name": {
+      "default": "Test store",
+      "title": "Store Name",
+      "type": "string",
+      "x-access": "public"
+    },
+    "retries": {
+      "default": 3,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "API_TOKEN": {
+      "anyOf": [
+        {
+          "format": "password",
+          "type": "string",
+          "writeOnly": true
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Api Token"
+    }
+  },
+  "title": "Settings",
+  "type": "object",
+  "x-output": "config.json"
+}
