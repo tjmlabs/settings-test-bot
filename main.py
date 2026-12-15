@@ -17,7 +17,7 @@ stopping = threading.Event()
 
 
 def log(message):
-    print(f"[{datetime.now():%H:%M:%S}] tag-test-bot {VERSION}: {message}", flush=True)
+    print(f"[{datetime.now():%H:%M:%S}] settings-test-bot {VERSION}: {message}", flush=True)
 
 
 def stop(signum, _frame):
