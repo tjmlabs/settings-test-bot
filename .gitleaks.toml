@@ -1,0 +1,70 @@
+# tjmlabs shared gitleaks config.
+# Extends the built-in ruleset (100+ detectors) and adds an allowlist so the
+# test fixture env files don't trip the gate.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "tjmlabs allowlisted fixture files and paths"
+# NOTE: docs/ and README are deliberately NOT allowlisted. A real key pasted into
+# a readme is a common leak path, so we keep scanning them and rely on the
+# placeholder regex below to suppress obvious examples. If a legit example still
+# trips the gate, add a '# gitleaks:allow' comment on that line.
+# .env.example and .env.sample are NOT allowlisted either: they are the one env
+# filename the org push rule lets through, so a real .env saved under that name
+# has to be caught here.
+paths = [
+  '''(^|/)\.env\.test$''',
+  '''(^|/)tests?/test\.env$''',
+  '''(^|/)tests?/fixtures/''',
+]
+
+# Ignore obvious placeholder values so example files with dummy keys stay quiet.
+# Checked against the value only: a key named EXAMPLE_TOKEN must not excuse a
+# real value.
+#
+# Each pattern is ANCHORED: the WHOLE value has to be a placeholder. A value
+# that merely CONTAINS a placeholder word is a finding, so R9!example!v7K,
+# changeme123 and Placeholder2025! all fail the gate. This is how gitleaks'
+# own default allowlist and detect-secrets treat placeholders. (Before
+# GENG-772 one unanchored pattern excused any value containing example,
+# dummy, xxxx or <...>.)
+#
+# The env rule's value keeps its quotes and any spaces before an inline
+# "# comment", so each pattern allows one optional quote at both ends and
+# trailing spaces. Each pattern is wrapped in its own (?i:...) group so a
+# flag cannot leak into the next one (gitleaks #2416). Template variables
+# such as ${DB_PASSWORD} and {{ db_password }} need no pattern here: gitleaks'
+# own default allowlist (useDefault) already excuses them, anchored.
+#
+# A private key block can never match: its body is not placeholder words.
+# A value that starts with five dashes never matches either (GENG-359): only
+# the word pattern allows leading dashes, and at most four, so -changeme
+# stays quiet and -----changeme----- does not. A placeholder key block in
+# docs is a finding; add "gitleaks:allow" to one of its lines.
+regexes = [
+  # <your-password>, <paste the key here>: one short line in angle brackets.
+  '''(?i:^["']?<[^<>\r\n]{1,80}>["']?[ \t]*$)''',
+  # Filler, optionally after short prefixes: xxxxxx, XXXX-XXXX-XXXX, ********,
+  # sk-proj-xxxxxxxx, ghp_xxxxxxxx, AKIAXXXXXXXXXXXXXXXX.
+  '''(?i:^["']?(?:[a-z0-9]{1,12}[_-]){0,3}(?:x{4,}|\*{4,}|\.{3,}|0{8,})(?:[-_ ](?:x{4,}|\*{4,}|0{4,}))*["']?[ \t]*$)''',
+  # A marker word, then more words made of letters only:
+  # your_postgres_password, CHANGE_ME_IN_PRODUCTION, replace-with-a-strong-password.
+  # A digit or symbol anywhere makes it a finding (your_Kq7wZ2pL9, changeme123).
+  '''(?i:^["']?-{0,4}(?:your|change[-_. ]?me|replace(?:[-_. ]?me)?|placeholder|example|sample|dummy|fake|insert|enter|put)(?:[-_. ][a-z]{1,20}){1,8}["']?[ \t]*$)''',
+  # Values made only of placeholder words, with at least one marker word:
+  # changeme, CHANGE_ME, your_password, your-db-password-here, example, REDACTED.
+  '''(?i:^["']?-{0,4}(?:(?:password|passwd|pwd|pass|pin|code|secret|token|key|api|value|db|database|user|username|admin|app|smtp|the|a|an|for|to|this|goes)[-_. ]*)*(?:your|changeme|change|replace|replaceme|placeholder|example|sample|dummy|fake|redacted|todo|tbd|fixme|insert|enter|put|here|x{3,})(?:[-_. ]*(?:your|changeme|change|me|replace|replaceme|placeholder|example|sample|dummy|fake|redacted|todo|tbd|fixme|insert|enter|put|here|x{3,}|password|passwd|pwd|pass|pin|code|secret|token|key|api|value|db|database|user|username|admin|app|smtp|the|a|an|for|to|this|goes|real))*["']?[ \t]*$)''',
+]
+
+# A login password or PIN has no token shape, so no built-in detector sees it.
+# In an env file, any PASSWORD/PIN key with a value is a finding; blank stays
+# quiet.
+[[rules]]
+id = "env-password-or-pin"
+description = "Password or PIN assigned in an env file"
+path = '''(^|/)[^/]*\.env[^/]*$'''
+regex = '''(?m)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:PASSWORD|PIN)[ \t]*=[ \t]*("[^"\r\n]+"|'[^'\r\n]+'|[^\s#"'][^#\r\n]*)'''
+secretGroup = 1
+keywords = ["password", "pin"]
