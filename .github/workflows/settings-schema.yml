@@ -1,0 +1,15 @@
+name: settings-schema
+on: [push, pull_request]
+jobs:
+  settings-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # The project branch until the release; bots will name @main.
+      - uses: tjmlabs/TJM_Hub/.github/actions/settings-schema@tjm4-432-settings-forms
+        with:
+          model: settings:Settings
