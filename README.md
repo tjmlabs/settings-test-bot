@@ -1,8 +1,10 @@
 # settings-test-bot
 
 Throwaway bot for testing the TJM Engine and settings forms with a GitHub licence.
-Standard library only. It logs its version, whether the `.env` reached it, and a
-heartbeat every 10 seconds until Stop is pressed.
+The bot script uses the standard library. It logs its version, the QA values for
+`store_name`, `language`, and `retries` from `config.json` when available, and
+whether `SERVICE_URL` and `API_TOKEN` are set. It prints a heartbeat every 10
+seconds until Stop is pressed.
 
 ## Branches
 
