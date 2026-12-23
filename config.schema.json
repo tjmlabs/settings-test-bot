@@ -1,5 +1,4 @@
 {
-  "additionalProperties": false,
   "properties": {
     "store_name": {
       "default": "Test store",
@@ -8,9 +7,16 @@
       "x-access": "public"
     },
     "retries": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
       "default": 3,
-      "title": "Retries",
-      "type": "integer"
+      "title": "Retries"
     },
     "API_TOKEN": {
       "anyOf": [
@@ -25,6 +31,62 @@
       ],
       "default": null,
       "title": "Api Token"
+    },
+    "city": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "City"
+    },
+    "region": {
+      "default": "north",
+      "title": "Region",
+      "type": "string"
+    },
+    "correct": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correct"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes",
+      "x-access": "admin-only"
+    },
+    "client_flag": {
+      "default": false,
+      "title": "Client Flag",
+      "type": "boolean",
+      "x-access": "public"
+    },
+    "options": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Options",
+      "type": "object",
+      "x-access": "public"
     }
   },
   "title": "Settings",
